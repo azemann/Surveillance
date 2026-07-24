@@ -1,0 +1,74 @@
+schema_version: 2
+project:
+  name: example-web-service
+  kind: web-application
+  version: 1.5.0
+components:
+  web:
+    root: .
+    languages: { primary: typescript, secondary: [] }
+    toolchain:
+      compiler_or_interpreter: typescript
+      runtimes: [node, browser]
+      dependency_managers: [pnpm]
+      build_tools: [vite]
+      frameworks: [react]
+    targets: [web]
+    commands:
+      install: { status: defined, argv: [pnpm, install, --frozen-lockfile] }
+      test: { status: defined, argv: [pnpm, test] }
+      build: { status: defined, argv: [pnpm, build] }
+    artifacts: [web-bundle]
+artifacts:
+  web-bundle:
+    type: web-bundle
+    path: dist
+    produced_by: build-web
+    retention_days: 30
+pipelines:
+  delivery:
+    orchestrator: github-actions
+    triggers: [pull-request, main-push, version-tag]
+    operations:
+      test-web:
+        phase: verify
+        uses: test
+        component: web
+      build-web:
+        phase: produce
+        uses: build
+        component: web
+        needs: [test-web]
+        outputs: [web-bundle]
+      publish-web:
+        phase: deliver
+        uses: publish
+        needs: [build-web]
+        inputs: [web-bundle]
+        environment: production
+        secrets: [registry-token]
+        failure: { mode: stop }
+      rollback-production:
+        phase: operate
+        uses: rollback
+        environment: production
+        condition: { manual: true }
+        failure: { mode: stop }
+environments:
+  production:
+    kind: production
+    approvals: { required: true, minimum: 1 }
+    promotion:
+      require_operations: [test-web, build-web]
+      require_signed_artifacts: false
+    deployment:
+      strategy: rolling
+      rollback_operation: rollback-production
+secrets:
+  registry-token:
+    provider: github-actions
+    reference: REGISTRY_TOKEN
+    required_by: [publish-web]
+evidence:
+  declared_by: human
+  last_verified: 2026-07-21

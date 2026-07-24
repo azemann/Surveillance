@@ -1,0 +1,42 @@
+schema_version: 2
+
+project:
+  name: "{{PROJECT_NAME}}"
+  kind: "{{PROJECT_KIND}}"
+  version: "{{CURRENT_VERSION}}"
+
+components:
+  main:
+    root: "."
+    languages:
+      primary: "{{PRIMARY_LANGUAGE}}"
+      secondary: []
+    toolchain:
+      compiler_or_interpreter: "{{COMPILER_OR_INTERPRETER}}"
+      runtimes: []
+      dependency_managers: []
+      build_tools: []
+      frameworks: []
+    targets:
+      - "{{TARGET_PLATFORM}}"
+    commands:
+      install:
+        status: "{{INSTALL_COMMAND_STATUS}}"
+        argv: []
+      test:
+        status: "{{TEST_COMMAND_STATUS}}"
+        argv: []
+      build:
+        status: "{{BUILD_COMMAND_STATUS}}"
+        argv: []
+    artifacts: []
+
+# Facultatif : activer seulement pour un projet possédant une livraison automatisée.
+artifacts: {}
+pipelines: {}
+environments: {}
+secrets: {}
+
+evidence:
+  declared_by: "human"
+  last_verified: "{{YYYY-MM-DD}}"

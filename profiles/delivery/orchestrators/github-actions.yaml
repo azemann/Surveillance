@@ -1,0 +1,16 @@
+id: github-actions
+kind: pipeline-orchestrator
+name: GitHub Actions
+capabilities: [events, jobs, dag-needs, matrix, environments, approvals, artifacts, caches, oidc, secrets]
+workflow_location: .github/workflows
+secret_reference_model: repository-or-environment-name
+permissions_model: explicit-job-or-workflow-scope
+translation:
+  operation: job-or-step
+  needs: jobs.<job>.needs
+  condition: jobs.<job>.if
+  environment: jobs.<job>.environment
+limitations:
+  - Provider expressions and reusable workflows are not portable as-is.
+  - Environment protections are configured partly outside the repository.
+source: https://docs.github.com/actions
